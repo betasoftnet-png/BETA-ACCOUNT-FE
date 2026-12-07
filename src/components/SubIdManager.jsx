@@ -295,6 +295,8 @@ export default function SubIdManager({ token, user }) {
     firstName: '',
     lastName: '',
     accountType: 'BUSINESS', // default
+    branchId: '',
+    branchName: '',
     permissions: []
   });
 
@@ -330,7 +332,7 @@ export default function SubIdManager({ token, user }) {
         headers: { Authorization: `Bearer ${token}` }
       });
       setIsModalOpen(false);
-      setFormData({ prefix: '', password: '', firstName: '', lastName: '', accountType: 'BUSINESS', permissions: [] });
+      setFormData({ prefix: '', password: '', firstName: '', lastName: '', accountType: 'BUSINESS', branchId: '', branchName: '', permissions: [] });
       fetchSubIds();
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to create Sub-ID');
@@ -382,6 +384,7 @@ export default function SubIdManager({ token, user }) {
                 <tr style={{ backgroundColor: '#f8f9fa', borderBottom: '1px solid #dadce0', textAlign: 'left' }}>
                   <th style={{ padding: '16px', fontWeight: '500', color: '#5f6368' }}>Username</th>
                   <th style={{ padding: '16px', fontWeight: '500', color: '#5f6368' }}>Name</th>
+                  <th style={{ padding: '16px', fontWeight: '500', color: '#5f6368' }}>Branch</th>
                   <th style={{ padding: '16px', fontWeight: '500', color: '#5f6368' }}>Type</th>
                   <th style={{ padding: '16px', fontWeight: '500', color: '#5f6368', textAlign: 'right' }}>Actions</th>
                 </tr>
@@ -391,6 +394,17 @@ export default function SubIdManager({ token, user }) {
                   <tr key={sub.id} style={{ borderBottom: i === subIds.length - 1 ? 'none' : '1px solid #dadce0' }}>
                     <td style={{ padding: '16px' }}>{sub.username}</td>
                     <td style={{ padding: '16px' }}>{sub.firstName} {sub.lastName}</td>
+                    <td style={{ padding: '16px' }}>
+                      {sub.branchName ? (
+                        <span style={{ fontWeight: '500', color: '#1a73e8' }}>
+                          {sub.branchName} {sub.branchId ? `(#${sub.branchId})` : ''}
+                        </span>
+                      ) : sub.branchId ? (
+                        <span style={{ color: '#1a73e8', fontWeight: '500' }}>Branch #{sub.branchId}</span>
+                      ) : (
+                        <span style={{ color: '#9aa0a6' }}>All / Main</span>
+                      )}
+                    </td>
                     <td style={{ padding: '16px' }}>
                       <span style={{ 
                         padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold',
@@ -485,6 +499,28 @@ export default function SubIdManager({ token, user }) {
                       onChange={e => setFormData({...formData, password: e.target.value})}
                     />
                   </div>
+
+                  {formData.accountType === 'BUSINESS' && (
+                    <div>
+                      <label style={{ display: 'block', fontSize: '14px', marginBottom: '8px', fontWeight: '500' }}>Branch Assignment (Optional)</label>
+                      <div style={{ display: 'flex', gap: '12px' }}>
+                        <input 
+                          type="number"
+                          placeholder="Branch ID (e.g. 3)"
+                          style={{ width: '140px', padding: '12px', border: '1px solid #dadce0', borderRadius: '8px', fontSize: '15px' }}
+                          value={formData.branchId || ''}
+                          onChange={e => setFormData({...formData, branchId: e.target.value ? parseInt(e.target.value, 10) : ''})}
+                        />
+                        <input 
+                          type="text"
+                          placeholder="Branch Name (e.g. Tambaram Branch)"
+                          style={{ flex: 1, padding: '12px', border: '1px solid #dadce0', borderRadius: '8px', fontSize: '15px' }}
+                          value={formData.branchName || ''}
+                          onChange={e => setFormData({...formData, branchName: e.target.value})}
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Right Side: Permissions */}
